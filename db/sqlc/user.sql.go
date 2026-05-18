@@ -94,7 +94,7 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 }
 
 const listUsers = `-- name: ListUsers :many
-SELECT id, first_name, last_name, email, phone, status, avatar_url, created_at, updated_at FROM "user" 
+SELECT id, first_name, last_name, email, phone, status, role_type, avatar_url, created_at, updated_at FROM "user" 
 ORDER BY created_at DESC 
 LIMIT $1 
 OFFSET $2
@@ -112,6 +112,7 @@ type ListUsersRow struct {
 	Email     string         `json:"email"`
 	Phone     string         `json:"phone"`
 	Status    UserStatus     `json:"status"`
+	RoleType  RoleType       `json:"role_type"`
 	AvatarUrl sql.NullString `json:"avatar_url"`
 	CreatedAt time.Time      `json:"created_at"`
 	UpdatedAt time.Time      `json:"updated_at"`
@@ -133,6 +134,7 @@ func (q *Queries) ListUsers(ctx context.Context, arg ListUsersParams) ([]ListUse
 			&i.Email,
 			&i.Phone,
 			&i.Status,
+			&i.RoleType,
 			&i.AvatarUrl,
 			&i.CreatedAt,
 			&i.UpdatedAt,

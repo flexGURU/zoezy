@@ -39,9 +39,9 @@ func (server *Server) setUpRouter() {
 
 	authRoutes := router.Group("/").Use(authMiddleware(server.tokenMaker))
 
-	authRoutes.GET("/get-users", server.getUsers)
+	authRoutes.GET("/get-users", RequiredRoles("admin"), server.getUsers)
 	authRoutes.GET("/users/:email", server.getUserByEmail)
-	authRoutes.DELETE("/users/:id", server.deleteUser)
+	authRoutes.DELETE("/users/:id", RequiredRoles("admin"), server.deleteUser)
 	server.router = router
 
 }
