@@ -142,13 +142,6 @@ func (server *Server) getUsers(ctx *gin.Context) {
 		return
 	}
 
-	authPayload := ctx.MustGet(AuthorizationPayloadKey).(*token.Payload)
-
-	if authPayload.Role == "client" {
-		ctx.JSON(http.StatusUnauthorized, errorResponse(errors.New("Forbidden"), "You don't have permission to access this resource"))
-		return
-	}
-
 	ctx.JSON(http.StatusOK, users)
 }
 
