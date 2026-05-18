@@ -26,11 +26,10 @@ CREATE TYPE role_type AS ENUM ('admin', 'client');
 DROP TABLE IF EXISTS "user" CASCADE;
 
 CREATE TABLE "user" (
-    id              INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email           TEXT NOT NULL UNIQUE PRIMARY KEY,
     first_name      VARCHAR(100) NOT NULL,
     last_name       VARCHAR(100) NOT NULL,
     full_name       VARCHAR(201) GENERATED ALWAYS AS (first_name || ' ' || last_name) STORED,
-    email           TEXT NOT NULL UNIQUE,
     phone           VARCHAR(30) NOT NULL,
     status          user_status NOT NULL DEFAULT 'active',
     hashed_password   TEXT NOT NULL,
@@ -51,8 +50,7 @@ CREATE INDEX idx_user_status ON "user"(status);
 DROP TABLE IF EXISTS client CASCADE;
 
 CREATE TABLE client (
-    id              INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id         INT NOT NULL UNIQUE REFERENCES "user"(id) ON DELETE RESTRICT,
+    user_id         TEXT NOT NULL UNIQUE PRIMARY KEY REFERENCES "user"(email) ON DELETE RESTRICT,
     full_name       VARCHAR(201) NOT NULL,
     lead_source     lead_source_type,
     gender          VARCHAR(20),
@@ -90,7 +88,7 @@ DROP TABLE IF EXISTS subscription CASCADE;
 
 CREATE TABLE subscription (
     id                  INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    client_id           INT NOT NULL REFERENCES client(id) ON DELETE RESTRICT,
+    client_id           TEXT NOT NULL REFERENCES client(user_id) ON DELETE RESTRICT,
     subscription_type_id INT NOT NULL REFERENCES subscription_type(id) ON DELETE RESTRICT,
     from_date           DATE NOT NULL,
     to_date             DATE GENERATED ALWAYS AS ((from_date + INTERVAL '30 days')::date) STORED,
@@ -120,7 +118,7 @@ CREATE TABLE invoice (
     invoice_number      VARCHAR(50) NOT NULL UNIQUE,
     posting_date        DATE NOT NULL DEFAULT CURRENT_DATE,
     due_date            DATE,
-    client_id           INT NOT NULL REFERENCES client(id) ON DELETE RESTRICT,
+    client_id           TEXT NOT NULL REFERENCES client(user_id) ON DELETE RESTRICT,
     subscription_id     INT REFERENCES subscription(id) ON DELETE SET NULL,
     subscription_type_id INT NOT NULL REFERENCES subscription_type(id) ON DELETE RESTRICT,
     price               NUMERIC(12,2) NOT NULL CHECK (price >= 0),
@@ -193,7 +191,7 @@ DROP TABLE IF EXISTS exercise_log CASCADE;
 
 CREATE TABLE exercise_log (
     id              INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    client_id       INT NOT NULL REFERENCES client(id) ON DELETE CASCADE,
+    client_id       TEXT NOT NULL REFERENCES client(user_id) ON DELETE CASCADE,
     log_date        DATE NOT NULL DEFAULT CURRENT_DATE,
     day_of_week     TEXT GENERATED ALWAYS AS (
         CASE EXTRACT(DOW FROM log_date)

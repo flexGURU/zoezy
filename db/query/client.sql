@@ -6,8 +6,7 @@ INSERT INTO client (
 )
 RETURNING *;
 
--- name: GetClientByID :one
-SELECT * FROM client WHERE id = $1 LIMIT 1;
+
 
 -- name: GetClientByUserID :one
 SELECT * FROM client WHERE user_id = $1 LIMIT 1;
@@ -25,8 +24,8 @@ UPDATE client SET
   gender      = $4,
   goals       = $5,
   updated_at  = NOW()
-WHERE id = $1
+WHERE user_id = $1
 RETURNING *;
 
 -- name: DeleteClient :exec
-DELETE FROM client WHERE id = $1;
+DELETE FROM client WHERE user_id = $1;

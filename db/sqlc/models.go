@@ -235,8 +235,7 @@ func (ns NullUserStatus) Value() (driver.Value, error) {
 }
 
 type Client struct {
-	ID         int32              `json:"id"`
-	UserID     int32              `json:"user_id"`
+	UserID     string             `json:"user_id"`
 	FullName   string             `json:"full_name"`
 	LeadSource NullLeadSourceType `json:"lead_source"`
 	Gender     sql.NullString     `json:"gender"`
@@ -247,7 +246,7 @@ type Client struct {
 
 type ExerciseLog struct {
 	ID              int32          `json:"id"`
-	ClientID        int32          `json:"client_id"`
+	ClientID        string         `json:"client_id"`
 	LogDate         time.Time      `json:"log_date"`
 	DayOfWeek       sql.NullString `json:"day_of_week"`
 	BodyPartFocus   sql.NullString `json:"body_part_focus"`
@@ -291,7 +290,7 @@ type Invoice struct {
 	InvoiceNumber      string         `json:"invoice_number"`
 	PostingDate        time.Time      `json:"posting_date"`
 	DueDate            sql.NullTime   `json:"due_date"`
-	ClientID           int32          `json:"client_id"`
+	ClientID           string         `json:"client_id"`
 	SubscriptionID     sql.NullInt32  `json:"subscription_id"`
 	SubscriptionTypeID int32          `json:"subscription_type_id"`
 	Price              string         `json:"price"`
@@ -307,7 +306,7 @@ type Invoice struct {
 
 type Subscription struct {
 	ID                 int32              `json:"id"`
-	ClientID           int32              `json:"client_id"`
+	ClientID           string             `json:"client_id"`
 	SubscriptionTypeID int32              `json:"subscription_type_id"`
 	FromDate           time.Time          `json:"from_date"`
 	ToDate             sql.NullTime       `json:"to_date"`
@@ -331,11 +330,10 @@ type SubscriptionType struct {
 }
 
 type User struct {
-	ID             int32          `json:"id"`
+	Email          string         `json:"email"`
 	FirstName      string         `json:"first_name"`
 	LastName       string         `json:"last_name"`
 	FullName       sql.NullString `json:"full_name"`
-	Email          string         `json:"email"`
 	Phone          string         `json:"phone"`
 	Status         UserStatus     `json:"status"`
 	HashedPassword string         `json:"hashed_password"`

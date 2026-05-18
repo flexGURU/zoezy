@@ -16,11 +16,11 @@ INSERT INTO client (
 ) VALUES (
   $1, $2, $3, $4, $5
 )
-RETURNING id, user_id, full_name, lead_source, gender, goals, created_at, updated_at
+RETURNING user_id, full_name, lead_source, gender, goals, created_at, updated_at
 `
 
 type CreateClientParams struct {
-	UserID     int32              `json:"user_id"`
+	UserID     string             `json:"user_id"`
 	FullName   string             `json:"full_name"`
 	LeadSource NullLeadSourceType `json:"lead_source"`
 	Gender     sql.NullString     `json:"gender"`
@@ -37,7 +37,6 @@ func (q *Queries) CreateClient(ctx context.Context, arg CreateClientParams) (Cli
 	)
 	var i Client
 	err := row.Scan(
-		&i.ID,
 		&i.UserID,
 		&i.FullName,
 		&i.LeadSource,
@@ -50,43 +49,22 @@ func (q *Queries) CreateClient(ctx context.Context, arg CreateClientParams) (Cli
 }
 
 const deleteClient = `-- name: DeleteClient :exec
-DELETE FROM client WHERE id = $1
+DELETE FROM client WHERE user_id = $1
 `
 
-func (q *Queries) DeleteClient(ctx context.Context, id int32) error {
-	_, err := q.exec(ctx, q.deleteClientStmt, deleteClient, id)
+func (q *Queries) DeleteClient(ctx context.Context, userID string) error {
+	_, err := q.exec(ctx, q.deleteClientStmt, deleteClient, userID)
 	return err
 }
 
-const getClientByID = `-- name: GetClientByID :one
-SELECT id, user_id, full_name, lead_source, gender, goals, created_at, updated_at FROM client WHERE id = $1 LIMIT 1
-`
-
-func (q *Queries) GetClientByID(ctx context.Context, id int32) (Client, error) {
-	row := q.queryRow(ctx, q.getClientByIDStmt, getClientByID, id)
-	var i Client
-	err := row.Scan(
-		&i.ID,
-		&i.UserID,
-		&i.FullName,
-		&i.LeadSource,
-		&i.Gender,
-		&i.Goals,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
-	return i, err
-}
-
 const getClientByUserID = `-- name: GetClientByUserID :one
-SELECT id, user_id, full_name, lead_source, gender, goals, created_at, updated_at FROM client WHERE user_id = $1 LIMIT 1
+SELECT user_id, full_name, lead_source, gender, goals, created_at, updated_at FROM client WHERE user_id = $1 LIMIT 1
 `
 
-func (q *Queries) GetClientByUserID(ctx context.Context, userID int32) (Client, error) {
+func (q *Queries) GetClientByUserID(ctx context.Context, userID string) (Client, error) {
 	row := q.queryRow(ctx, q.getClientByUserIDStmt, getClientByUserID, userID)
 	var i Client
 	err := row.Scan(
-		&i.ID,
 		&i.UserID,
 		&i.FullName,
 		&i.LeadSource,
@@ -99,7 +77,7 @@ func (q *Queries) GetClientByUserID(ctx context.Context, userID int32) (Client, 
 }
 
 const listClients = `-- name: ListClients :many
-SELECT id, user_id, full_name, lead_source, gender, goals, created_at, updated_at FROM client
+SELECT user_id, full_name, lead_source, gender, goals, created_at, updated_at FROM client
 ORDER BY created_at DESC
 LIMIT $1
 OFFSET $2
@@ -120,7 +98,6 @@ func (q *Queries) ListClients(ctx context.Context, arg ListClientsParams) ([]Cli
 	for rows.Next() {
 		var i Client
 		if err := rows.Scan(
-			&i.ID,
 			&i.UserID,
 			&i.FullName,
 			&i.LeadSource,
@@ -149,12 +126,12 @@ UPDATE client SET
   gender      = $4,
   goals       = $5,
   updated_at  = NOW()
-WHERE id = $1
-RETURNING id, user_id, full_name, lead_source, gender, goals, created_at, updated_at
+WHERE user_id = $1
+RETURNING user_id, full_name, lead_source, gender, goals, created_at, updated_at
 `
 
 type UpdateClientParams struct {
-	ID         int32              `json:"id"`
+	UserID     string             `json:"user_id"`
 	FullName   string             `json:"full_name"`
 	LeadSource NullLeadSourceType `json:"lead_source"`
 	Gender     sql.NullString     `json:"gender"`
@@ -163,7 +140,7 @@ type UpdateClientParams struct {
 
 func (q *Queries) UpdateClient(ctx context.Context, arg UpdateClientParams) (Client, error) {
 	row := q.queryRow(ctx, q.updateClientStmt, updateClient,
-		arg.ID,
+		arg.UserID,
 		arg.FullName,
 		arg.LeadSource,
 		arg.Gender,
@@ -171,7 +148,6 @@ func (q *Queries) UpdateClient(ctx context.Context, arg UpdateClientParams) (Cli
 	)
 	var i Client
 	err := row.Scan(
-		&i.ID,
 		&i.UserID,
 		&i.FullName,
 		&i.LeadSource,

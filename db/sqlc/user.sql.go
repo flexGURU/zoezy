@@ -17,7 +17,7 @@ INSERT INTO "user" (
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8
 )
-RETURNING id, first_name, last_name, full_name, email, phone, status, hashed_password, role_type, avatar_url, created_at, updated_at
+RETURNING email, first_name, last_name, full_name, phone, status, hashed_password, role_type, avatar_url, created_at, updated_at
 `
 
 type CreateUserParams struct {
@@ -44,11 +44,10 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	)
 	var i User
 	err := row.Scan(
-		&i.ID,
+		&i.Email,
 		&i.FirstName,
 		&i.LastName,
 		&i.FullName,
-		&i.Email,
 		&i.Phone,
 		&i.Status,
 		&i.HashedPassword,
@@ -61,27 +60,26 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 }
 
 const deleteUser = `-- name: DeleteUser :exec
-DELETE FROM "user" WHERE id = $1
+DELETE FROM "user" WHERE email = $1
 `
 
-func (q *Queries) DeleteUser(ctx context.Context, id int32) error {
-	_, err := q.exec(ctx, q.deleteUserStmt, deleteUser, id)
+func (q *Queries) DeleteUser(ctx context.Context, email string) error {
+	_, err := q.exec(ctx, q.deleteUserStmt, deleteUser, email)
 	return err
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, first_name, last_name, full_name, email, phone, status, hashed_password, role_type, avatar_url, created_at, updated_at FROM "user" WHERE email = $1 LIMIT 1
+SELECT email, first_name, last_name, full_name, phone, status, hashed_password, role_type, avatar_url, created_at, updated_at FROM "user" WHERE email = $1 LIMIT 1
 `
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
 	row := q.queryRow(ctx, q.getUserByEmailStmt, getUserByEmail, email)
 	var i User
 	err := row.Scan(
-		&i.ID,
+		&i.Email,
 		&i.FirstName,
 		&i.LastName,
 		&i.FullName,
-		&i.Email,
 		&i.Phone,
 		&i.Status,
 		&i.HashedPassword,
@@ -94,7 +92,7 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 }
 
 const listUsers = `-- name: ListUsers :many
-SELECT id, first_name, last_name, email, phone, status, role_type, avatar_url, created_at, updated_at FROM "user" 
+SELECT email, first_name, last_name, email, phone, status, role_type, avatar_url, created_at, updated_at FROM "user" 
 ORDER BY created_at DESC 
 LIMIT $1 
 OFFSET $2
@@ -106,10 +104,10 @@ type ListUsersParams struct {
 }
 
 type ListUsersRow struct {
-	ID        int32          `json:"id"`
+	Email     string         `json:"email"`
 	FirstName string         `json:"first_name"`
 	LastName  string         `json:"last_name"`
-	Email     string         `json:"email"`
+	Email_2   string         `json:"email_2"`
 	Phone     string         `json:"phone"`
 	Status    UserStatus     `json:"status"`
 	RoleType  RoleType       `json:"role_type"`
@@ -128,10 +126,10 @@ func (q *Queries) ListUsers(ctx context.Context, arg ListUsersParams) ([]ListUse
 	for rows.Next() {
 		var i ListUsersRow
 		if err := rows.Scan(
-			&i.ID,
+			&i.Email,
 			&i.FirstName,
 			&i.LastName,
-			&i.Email,
+			&i.Email_2,
 			&i.Phone,
 			&i.Status,
 			&i.RoleType,
@@ -161,15 +159,15 @@ UPDATE "user" SET
   status = $6,
   avatar_url = $7,
   updated_at = NOW()
-WHERE id = $1
-RETURNING id, first_name, last_name, full_name, email, phone, status, hashed_password, role_type, avatar_url, created_at, updated_at
+WHERE email = $1
+RETURNING email, first_name, last_name, full_name, phone, status, hashed_password, role_type, avatar_url, created_at, updated_at
 `
 
 type UpdateUserParams struct {
-	ID        int32          `json:"id"`
+	Email     string         `json:"email"`
 	FirstName string         `json:"first_name"`
 	LastName  string         `json:"last_name"`
-	Email     string         `json:"email"`
+	Email_2   string         `json:"email_2"`
 	Phone     string         `json:"phone"`
 	Status    UserStatus     `json:"status"`
 	AvatarUrl sql.NullString `json:"avatar_url"`
@@ -177,21 +175,20 @@ type UpdateUserParams struct {
 
 func (q *Queries) UpdateUser(ctx context.Context, arg UpdateUserParams) (User, error) {
 	row := q.queryRow(ctx, q.updateUserStmt, updateUser,
-		arg.ID,
+		arg.Email,
 		arg.FirstName,
 		arg.LastName,
-		arg.Email,
+		arg.Email_2,
 		arg.Phone,
 		arg.Status,
 		arg.AvatarUrl,
 	)
 	var i User
 	err := row.Scan(
-		&i.ID,
+		&i.Email,
 		&i.FirstName,
 		&i.LastName,
 		&i.FullName,
-		&i.Email,
 		&i.Phone,
 		&i.Status,
 		&i.HashedPassword,

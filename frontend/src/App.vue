@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
+import { Button } from "primevue";
+
+function toggleDarkMode() {
+  document.documentElement.classList.toggle("my-app-dark");
+}
 </script>
 
 <template>
-  <HelloWorld />
+  <!-- <Button label="Click Me" size="small" @click="toggleDarkMode"/> -->
+  <RouterView />
 </template>

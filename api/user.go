@@ -52,7 +52,6 @@ func (server *Server) loginUser(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, LoginUserResponse{
 		AccessToken: accessToken,
 		User: db.User{
-			ID:        user.ID,
 			FirstName: user.FirstName,
 			LastName:  user.LastName,
 			Email:     user.Email,
@@ -178,7 +177,7 @@ func (server *Server) getUserByEmail(ctx *gin.Context) {
 }
 
 type deleteUserRequest struct {
-	ID int32 `uri:"id" binding:"required"`
+	ID string `uri:"id" binding:"required"`
 }
 
 func (server *Server) deleteUser(ctx *gin.Context) {

@@ -11,7 +11,7 @@ RETURNING *;
 SELECT * FROM "user" WHERE email = $1 LIMIT 1;
 
 -- name: ListUsers :many
-SELECT id, first_name, last_name, email, phone, status, role_type, avatar_url, created_at, updated_at FROM "user" 
+SELECT email, first_name, last_name, email, phone, status, role_type, avatar_url, created_at, updated_at FROM "user" 
 ORDER BY created_at DESC 
 LIMIT $1 
 OFFSET $2;
@@ -25,8 +25,8 @@ UPDATE "user" SET
   status = $6,
   avatar_url = $7,
   updated_at = NOW()
-WHERE id = $1
+WHERE email = $1
 RETURNING *;
 
 -- name: DeleteUser :exec
-DELETE FROM "user" WHERE id = $1;
+DELETE FROM "user" WHERE email = $1;

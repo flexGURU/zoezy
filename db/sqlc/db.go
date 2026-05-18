@@ -36,9 +36,6 @@ func Prepare(ctx context.Context, db DBTX) (*Queries, error) {
 	if q.deleteUserStmt, err = db.PrepareContext(ctx, deleteUser); err != nil {
 		return nil, fmt.Errorf("error preparing query DeleteUser: %w", err)
 	}
-	if q.getClientByIDStmt, err = db.PrepareContext(ctx, getClientByID); err != nil {
-		return nil, fmt.Errorf("error preparing query GetClientByID: %w", err)
-	}
 	if q.getClientByUserIDStmt, err = db.PrepareContext(ctx, getClientByUserID); err != nil {
 		return nil, fmt.Errorf("error preparing query GetClientByUserID: %w", err)
 	}
@@ -80,11 +77,6 @@ func (q *Queries) Close() error {
 	if q.deleteUserStmt != nil {
 		if cerr := q.deleteUserStmt.Close(); cerr != nil {
 			err = fmt.Errorf("error closing deleteUserStmt: %w", cerr)
-		}
-	}
-	if q.getClientByIDStmt != nil {
-		if cerr := q.getClientByIDStmt.Close(); cerr != nil {
-			err = fmt.Errorf("error closing getClientByIDStmt: %w", cerr)
 		}
 	}
 	if q.getClientByUserIDStmt != nil {
@@ -160,7 +152,6 @@ type Queries struct {
 	createUserStmt        *sql.Stmt
 	deleteClientStmt      *sql.Stmt
 	deleteUserStmt        *sql.Stmt
-	getClientByIDStmt     *sql.Stmt
 	getClientByUserIDStmt *sql.Stmt
 	getUserByEmailStmt    *sql.Stmt
 	listClientsStmt       *sql.Stmt
@@ -177,7 +168,6 @@ func (q *Queries) WithTx(tx *sql.Tx) *Queries {
 		createUserStmt:        q.createUserStmt,
 		deleteClientStmt:      q.deleteClientStmt,
 		deleteUserStmt:        q.deleteUserStmt,
-		getClientByIDStmt:     q.getClientByIDStmt,
 		getClientByUserIDStmt: q.getClientByUserIDStmt,
 		getUserByEmailStmt:    q.getUserByEmailStmt,
 		listClientsStmt:       q.listClientsStmt,
